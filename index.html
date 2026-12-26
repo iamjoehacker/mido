@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>100 Reasons You're the Best Bro | Brother From Another Mum</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Space Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --bg-deep: #050a14;
+      --accent: #f5b942;
+      --accent-soft: rgba(245, 185, 66, 0.25);
+      --cyan: #38bdf8;
+      --glass: rgba(12, 19, 36, 0.72);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      background: var(--bg-deep);
+      color: #f1f5f9;
+      font-family: "Inter", sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: "Space Grotesk", "Inter", sans-serif;
+    }
+
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--accent-soft);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.55),
+        0 0 36px rgba(56, 189, 248, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .reason-fade {
+      transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reason-fade.switching {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+
+    .corner {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: rgba(245, 185, 66, 0.5);
+      pointer-events: none;
+    }
+    .corner-tl { top: 14px; left: 14px; border-top: 2px solid; border-left: 2px solid; }
+    .corner-tr { top: 14px; right: 14px; border-top: 2px solid; border-right: 2px solid; }
+    .corner-bl { bottom: 14px; left: 14px; border-bottom: 2px solid; border-left: 2px solid; }
+    .corner-br { bottom: 14px; right: 14px; border-bottom: 2px solid; border-right: 2px solid; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .shake {
+      animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    .screen {
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    .screen.hidden-screen {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(5, 10, 20, 0.7); }
+    ::-webkit-scrollbar-thumb { background: rgba(245, 185, 66, 0.35); border-radius: 99px; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- Subtle Animated Star/Spark Background Canvas -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Password Lock Screen (Password: 0306) -->
+  <section id="lockScreen" class="screen fixed inset-0 z-40 flex items-center justify-center p-4">
+    <div id="lockCard" class="glass-card relative w-full max-w-sm rounded-3xl p-8 sm:p-10 text-center">
+      <span class="corner corner-tl"></span>
+      <span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span>
+      <span class="corner corner-br"></span>
+
+      <div class="mx-auto mb-4 w-14 h-14 rounded-full bg-amber-400/10 border border-amber-400/35 flex items-center justify-center text-2xl shadow-[0_0_24px_rgba(245,185,66,0.2)]">
+        🔒
+      </div>
+      <span class="inline-block rounded-full border border-sky-400/30 bg-slate-900/60 px-3.5 py-1 text-[10px] font-semibold tracking-widest uppercase text-sky-300 mb-3">
+        Brothers Only
+      </span>
+      <h1 class="font-display text-2xl sm:text-3xl font-bold text-white">
+        Enter the Password
+      </h1>
+      <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+        Only the real bro gets in.
+      </p>
+
+      <form id="lockForm" class="mt-6 space-y-3">
+        <input
+          id="passwordInput"
+          type="password"
+          autocomplete="off"
+          placeholder="Type the password..."
+          class="w-full rounded-xl bg-slate-950/75 border border-slate-700/80 px-4 py-3 text-center text-sm sm:text-base text-white placeholder-slate-500 focus:outline-none focus:border-amber-400/70 transition"
+        />
+        <p id="lockError" class="text-xs text-rose-400 min-h-[16px]"></p>
+        <button
+          type="submit"
+          class="w-full rounded-xl py-3 text-sm font-semibold bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 hover:from-amber-300 hover:to-amber-400 transition shadow-lg shadow-amber-500/20 active:scale-[0.98]"
+        >
+          Unlock →
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="screen hidden-screen relative z-10 flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-12 max-w-2xl mx-auto w-full text-center">
+    <!-- Header -->
+    <div class="mb-7">
+      <span class="inline-block rounded-full border border-sky-400/30 bg-slate-900/60 px-4 py-1 text-[11px] font-semibold tracking-widest uppercase text-sky-300 mb-3">
+        Brother From Another Mum
+      </span>
+      <h1 class="font-display text-3xl sm:text-5xl font-bold text-white tracking-tight">
+        100 Reasons You're the <span class="text-amber-400">Best Bro</span>
+      </h1>
+      <p class="text-sm sm:text-base text-slate-400 mt-2">
+        No cheesy stuff—just 100 real reasons I appreciate having you in my corner.
+      </p>
+    </div>
+
+    <!-- Counter & Progress Bar -->
+    <div class="w-full max-w-md mb-5">
+      <div class="flex items-center justify-between text-xs mb-2">
+        <span id="reasonCounter" class="font-display font-bold tracking-widest text-amber-400">01 / 100</span>
+        <span id="reasonCategory" class="font-medium text-sky-300/90 uppercase tracking-wider text-[11px]">Loyalty</span>
+      </div>
+      <div class="w-full h-1.5 bg-slate-900/80 rounded-full overflow-hidden border border-slate-700/60">
+        <div
+          id="reasonProgressBar"
+          class="h-full bg-gradient-to-r from-sky-400 via-amber-400 to-amber-300 rounded-full transition-all duration-300"
+          style="width: 1%;"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Active Reason Card -->
+    <div class="glass-card w-full max-w-xl rounded-3xl p-8 sm:p-11 min-h-[240px] flex flex-col items-center justify-center relative">
+      <span class="corner corner-tl"></span>
+      <span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span>
+      <span class="corner corner-br"></span>
+
+      <div id="reasonContent" class="reason-fade space-y-4">
+        <div class="text-2xl select-none">🤝</div>
+        <p id="reasonText" class="font-display text-xl sm:text-2xl md:text-3xl font-semibold text-slate-50 leading-snug"></p>
+      </div>
+    </div>
+
+    <!-- Navigation Controls -->
+    <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mt-7">
+      <button
+        id="prevBtn"
+        class="glass-card rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium text-slate-100 hover:border-amber-400/60 hover:text-amber-300 transition active:scale-95"
+      >
+        ← Prev
+      </button>
+      <button
+        id="autoPlayBtn"
+        class="glass-card rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium text-sky-300 hover:border-sky-400/60 transition active:scale-95"
+      >
+        ▶ Auto-Play
+      </button>
+      <button
+        id="shuffleBtn"
+        class="glass-card rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium text-amber-300 hover:border-amber-400/60 transition active:scale-95"
+      >
+        ⇄ Shuffle
+      </button>
+      <button
+        id="nextBtn"
+        class="glass-card rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium text-slate-100 hover:border-amber-400/60 hover:text-amber-300 transition active:scale-95"
+      >
+        Next →
+      </button>
+    </div>
+
+    <button
+      id="viewAllBtn"
+      class="mt-5 text-xs sm:text-sm text-slate-400 hover:text-amber-300 underline underline-offset-4 transition"
+    >
+      View All 100 Reasons
+    </button>
+
+    <footer class="mt-10 text-[11px] uppercase tracking-widest text-slate-500">
+      Real Brotherhood &bull; Always Got Your Back
+    </footer>
+  </main>
+
+  <!-- Modal: View All 100 Reasons -->
+  <div
+    id="allModal"
+    class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-lg hidden items-center justify-center p-4"
+  >
+    <div class="glass-card w-full max-w-4xl max-h-[85vh] rounded-3xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-700/60 flex items-center justify-between">
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-white">All 100 Reasons 🤝</h2>
+        <button id="closeModalBtn" class="text-slate-400 hover:text-white text-2xl leading-none px-2">&times;</button>
+      </div>
+      <div id="allGrid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // Password Gate Logic (Password: 0306)
+      // =========================================================================
+      const SECRET_PASSWORD = "0306";
+      let isUnlocked = false;
+      const lockScreen = document.getElementById("lockScreen");
+      const lockCard = document.getElementById("lockCard");
+      const lockForm = document.getElementById("lockForm");
+      const passwordInput = document.getElementById("passwordInput");
+      const lockError = document.getElementById("lockError");
+      const mainContent = document.getElementById("mainContent");
+
+      // 100 Reasons Data & DOM References
+      const REASONS = [
+        { text: "You always pick up the phone when it actually matters.", cat: "Loyalty" },
+        { text: "You never let me walk into a tough situation alone.", cat: "Loyalty" },
+        { text: "Your jokes can fix literally any bad day in five seconds.", cat: "Humor" },
+        { text: "You tell me the truth even when it's not what I want to hear.", cat: "Honesty" },
+        { text: "You've got my back even when I'm not in the room.", cat: "Loyalty" },
+        { text: "You celebrate my wins like they're your own.", cat: "Support" },
+        { text: "Hanging out with you requires zero pretending.", cat: "Realness" },
+        { text: "You remember the small details about what's going on in my life.", cat: "Care" },
+        { text: "We can go weeks without talking and pick right back up like no time passed.", cat: "Brotherhood" },
+        { text: "You keep it 100% real, every single time.", cat: "Honesty" },
+        { text: "You never switch up just to fit in with a crowd.", cat: "Character" },
+        { text: "You're the first person I want to call when something crazy happens.", cat: "Brotherhood" },
+        { text: "You know how to roast me without ever crossing the line.", cat: "Humor" },
+        { text: "You give genuinely solid advice when my head is all over the place.", cat: "Wisdom" },
+        { text: "You're down for a spontaneous hangout at any hour.", cat: "Vibes" },
+        { text: "You never hold a grudge over dumb stuff.", cat: "Maturity" },
+        { text: "You make ordinary days feel like memories worth keeping.", cat: "Memories" },
+        { text: "You stand your ground and have real self-respect.", cat: "Character" },
+        { text: "You check in just to ask 'you good, bro?' when it counts.", cat: "Care" },
+        { text: "You're proof that family isn't only about blood.", cat: "Brotherhood" },
+        { text: "You don't flake when you say you're going to show up.", cat: "Reliability" },
+        { text: "You can turn a five-minute errand into a whole adventure.", cat: "Vibes" },
+        { text: "You always share what you have without keeping score.", cat: "Generosity" },
+        { text: "You stay calm when everything around us gets chaotic.", cat: "Strength" },
+        { text: "You laugh at my terrible jokes anyway.", cat: "Humor" },
+        { text: "You push me to level up instead of staying stuck.", cat: "Growth" },
+        { text: "You never brag—your actions speak for themselves.", cat: "Humility" },
+        { text: "You respect everyone around you until they give you a reason not to.", cat: "Respect" },
+        { text: "You know all my worst stories and still ride with me.", cat: "Loyalty" },
+        { text: "You're the exact same person online and in real life.", cat: "Realness" },
+        { text: "You'll help me move heavy stuff with zero complaints.", cat: "Reliability" },
+        { text: "You never judge me for making a mistake—you help me fix it.", cat: "Support" },
+        { text: "You have the best taste in music for late-night drives.", cat: "Vibes" },
+        { text: "You know when to crack a joke and when to just sit and listen.", cat: "Wisdom" },
+        { text: "You defend our circle with everything you've got.", cat: "Loyalty" },
+        { text: "You're not afraid to say 'my bad' when you're wrong.", cat: "Maturity" },
+        { text: "You make everyone in the room feel welcome.", cat: "Character" },
+        { text: "You never forget a favor, even the tiny ones.", cat: "Respect" },
+        { text: "You bring good energy everywhere you walk in.", cat: "Vibes" },
+        { text: "You've talked me out of at least a dozen bad decisions.", cat: "Wisdom" },
+        { text: "You know how to keep a secret—locked in a vault forever.", cat: "Trust" },
+        { text: "You're competitive in games, which makes winning feel way better.", cat: "Fun" },
+        { text: "You never act jealous when someone else is doing well.", cat: "Character" },
+        { text: "You're patient with me even when I'm being stubborn.", cat: "Patience" },
+        { text: "You always find the funniest angle in a stressful moment.", cat: "Humor" },
+        { text: "You take care of the people you care about.", cat: "Care" },
+        { text: "You work hard and never expect handouts.", cat: "Hustle" },
+        { text: "You don't need a special occasion to be a good friend.", cat: "Brotherhood" },
+        { text: "You're always honest about my fits and haircuts.", cat: "Honesty" },
+        { text: "You know how to turn a quiet night into a classic hangout.", cat: "Memories" },
+        { text: "You don't talk behind anyone's back.", cat: "Respect" },
+        { text: "You've got instincts I trust 100%.", cat: "Trust" },
+        { text: "You remind me not to take life too seriously.", cat: "Humor" },
+        { text: "You're reliable when plans fall apart at the last second.", cat: "Reliability" },
+        { text: "You always leave a place better than you found it.", cat: "Character" },
+        { text: "You never make me feel weird for venting.", cat: "Support" },
+        { text: "You're the guy I'd call first if my car broke down at 2 AM.", cat: "Reliability" },
+        { text: "You stay grounded no matter what happens.", cat: "Maturity" },
+        { text: "You respect my time and my boundaries.", cat: "Respect" },
+        { text: "You have a memory like a steel trap for our funniest moments.", cat: "Memories" },
+        { text: "You keep the group chat alive single-handedly.", cat: "Fun" },
+        { text: "You hype me up when I'm doubting myself.", cat: "Support" },
+        { text: "You never try to one-up someone else's story.", cat: "Humility" },
+        { text: "You're solid under pressure.", cat: "Strength" },
+        { text: "You actually follow through on the things you say you'll do.", cat: "Trust" },
+        { text: "You know how to give space when I need to recharge.", cat: "Respect" },
+        { text: "You bring snacks and good vibes without being asked.", cat: "Generosity" },
+        { text: "You've got a big heart even when you act tough.", cat: "Care" },
+        { text: "You never let fake drama ruin a good night.", cat: "Maturity" },
+        { text: "You're always down to try a new food spot.", cat: "Fun" },
+        { text: "You laugh with your whole soul.", cat: "Humor" },
+        { text: "You keep your word, period.", cat: "Trust" },
+        { text: "You remind me what real friendship actually looks like.", cat: "Brotherhood" },
+        { text: "You never kick someone when they're down.", cat: "Character" },
+        { text: "You're sharp, quick-witted, and always on point.", cat: "Wisdom" },
+        { text: "You make silence comfortable instead of awkward.", cat: "Realness" },
+        { text: "You're loyal to the core.", cat: "Loyalty" },
+        { text: "You stay focused on your goals and inspire me to do the same.", cat: "Growth" },
+        { text: "You know how to handle your business.", cat: "Hustle" },
+        { text: "You're forgiving without being a pushover.", cat: "Strength" },
+        { text: "You never forget where you came from.", cat: "Humility" },
+        { text: "You can read a room in two seconds flat.", cat: "Wisdom" },
+        { text: "You're the reason half my favorite stories even exist.", cat: "Memories" },
+        { text: "You never make things about yourself when someone else needs help.", cat: "Generosity" },
+        { text: "You've got my trust with zero hesitation.", cat: "Trust" },
+        { text: "You always show up ready to help, no questions asked.", cat: "Reliability" },
+        { text: "You keep me grounded when my ego gets too big.", cat: "Honesty" },
+        { text: "You appreciate the simple things in life.", cat: "Realness" },
+        { text: "You treat waiters, drivers, and strangers with respect.", cat: "Character" },
+        { text: "You never let distance or busy weeks weaken our bond.", cat: "Brotherhood" },
+        { text: "You're built different in the best possible way.", cat: "Strength" },
+        { text: "You make winning sweeter and losing easier to laugh off.", cat: "Fun" },
+        { text: "You're always down for a real conversation about life.", cat: "Wisdom" },
+        { text: "You stand up for what's right even when it's unpopular.", cat: "Character" },
+        { text: "You've earned every ounce of respect you get.", cat: "Respect" },
+        { text: "You're generous with your time, energy, and advice.", cat: "Generosity" },
+        { text: "You never leave a bro hanging.", cat: "Loyalty" },
+        { text: "You're one of the very few people I truly count on.", cat: "Trust" },
+        { text: "You're simply the best bro anyone could ask for.", cat: "Brotherhood" },
+        { text: "And for every year ahead: same real bond, zero fake energy.", cat: "Forever Bro" },
+      ];
+
+      let currentIdx = 0;
+      let autoPlayTimer = null;
+      const reasonText = document.getElementById("reasonText");
+      const reasonCategory = document.getElementById("reasonCategory");
+      const reasonCounter = document.getElementById("reasonCounter");
+      const reasonProgressBar = document.getElementById("reasonProgressBar");
+      const reasonContent = document.getElementById("reasonContent");
+      const autoPlayBtn = document.getElementById("autoPlayBtn");
+      const allModal = document.getElementById("allModal");
+      const allGrid = document.getElementById("allGrid");
+
+      // Background animated stars canvas
+      const bgCanvas = document.getElementById("bgCanvas");
+      const ctx = bgCanvas.getContext("2d");
+      let stars = [];
+
+      function resizeCanvas() {
+        bgCanvas.width = window.innerWidth;
+        bgCanvas.height = window.innerHeight;
+        stars = Array.from({ length: 70 }, () => ({
+          x: Math.random() * bgCanvas.width,
+          y: Math.random() * bgCanvas.height,
+          r: Math.random() * 1.5 + 0.4,
+          vy: -(0.12 + Math.random() * 0.25),
+          phase: Math.random() * Math.PI * 2,
+        }));
+      }
+      resizeCanvas();
+      window.addEventListener("resize", resizeCanvas);
+
+      function animateBg(t) {
+        const w = bgCanvas.width, h = bgCanvas.height;
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, "#050a14");
+        g.addColorStop(1, "#0d172a");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+
+        stars.forEach((s) => {
+          s.y += s.vy;
+          if (s.y < -10) { s.y = h + 10; s.x = Math.random() * w; }
+          const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.002 + s.phase));
+          ctx.fillStyle = `rgba(245, 185, 66, ${a})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        requestAnimationFrame(animateBg);
+      }
+      requestAnimationFrame(animateBg);
+
+      // Show a specific reason card
+      function showReason(idx) {
+        currentIdx = (idx + REASONS.length) % REASONS.length;
+        const item = REASONS[currentIdx];
+        reasonContent.classList.add("switching");
+        setTimeout(() => {
+          reasonText.textContent = item.text;
+          reasonCategory.textContent = item.cat;
+          reasonCounter.textContent = `${String(currentIdx + 1).padStart(2, "0")} / ${REASONS.length}`;
+          reasonProgressBar.style.width = `${((currentIdx + 1) / REASONS.length) * 100}%`;
+          reasonContent.classList.remove("switching");
+        }, 160);
+      }
+      showReason(0);
+
+      // Password unlock handler
+      lockForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (passwordInput.value.trim() === SECRET_PASSWORD) {
+          isUnlocked = true;
+          lockError.textContent = "";
+          lockScreen.classList.add("hidden-screen");
+          mainContent.classList.remove("hidden-screen");
+        } else {
+          lockError.textContent = "Wrong password, bro. Try again.";
+          lockCard.classList.remove("shake");
+          void lockCard.offsetWidth;
+          lockCard.classList.add("shake");
+          passwordInput.value = "";
+        }
+      });
+
+      document.getElementById("prevBtn").addEventListener("click", () => showReason(currentIdx - 1));
+      document.getElementById("nextBtn").addEventListener("click", () => showReason(currentIdx + 1));
+      document.getElementById("shuffleBtn").addEventListener("click", () => {
+        showReason(Math.floor(Math.random() * REASONS.length));
+      });
+
+      autoPlayBtn.addEventListener("click", () => {
+        if (autoPlayTimer) {
+          clearInterval(autoPlayTimer);
+          autoPlayTimer = null;
+          autoPlayBtn.textContent = "▶ Auto-Play";
+        } else {
+          autoPlayTimer = setInterval(() => showReason(currentIdx + 1), 3200);
+          autoPlayBtn.textContent = "⏸ Pause";
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (!isUnlocked || !allModal.classList.contains("hidden")) return;
+        if (e.key === "ArrowRight") showReason(currentIdx + 1);
+        if (e.key === "ArrowLeft") showReason(currentIdx - 1);
+      });
+
+      // Populate All 100 Modal
+      REASONS.forEach((r, i) => {
+        const card = document.createElement("div");
+        card.className = "rounded-2xl bg-slate-900/70 border border-slate-700/60 p-4 text-left hover:border-amber-400/50 transition cursor-pointer";
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-[11px] mb-1.5">
+            <span class="font-semibold text-amber-400">#${String(i + 1).padStart(2, "0")}</span>
+            <span class="uppercase tracking-wider text-sky-300/80">${r.cat}</span>
+          </div>
+          <p class="text-sm text-slate-100 leading-relaxed">${r.text}</p>
+        `;
+        card.addEventListener("click", () => {
+          showReason(i);
+          allModal.classList.add("hidden");
+          allModal.classList.remove("flex");
+        });
+        allGrid.appendChild(card);
+      });
+
+      document.getElementById("viewAllBtn").addEventListener("click", () => {
+        allModal.classList.remove("hidden");
+        allModal.classList.add("flex");
+      });
+      document.getElementById("closeModalBtn").addEventListener("click", () => {
+        allModal.classList.add("hidden");
+        allModal.classList.remove("flex");
+      });
+      allModal.addEventListener("click", (e) => {
+        if (e.target === allModal) {
+          allModal.classList.add("hidden");
+          allModal.classList.remove("flex");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
